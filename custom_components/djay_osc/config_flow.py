@@ -19,7 +19,7 @@ class DjayOscConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Save the UDP port for the future receiver."""
+        """Save the UDP port for the OSC receiver."""
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
 

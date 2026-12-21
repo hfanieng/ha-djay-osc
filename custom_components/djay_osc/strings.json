@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Set up djay Pro OSC",
-        "description": "Choose the UDP port for djay Pro. This development build saves the setting only. It does not receive messages yet.",
+        "description": "Choose the UDP port for djay Pro on all IPv4 interfaces. Use a trusted network. This build receives deck data but does not create entities yet.",
         "data": {
           "port": "UDP port"
         }

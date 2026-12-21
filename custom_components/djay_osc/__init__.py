@@ -1,14 +1,25 @@
 """Home Assistant integration for djay Pro OSC."""
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import CONF_PORT
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryNotReady
+
+from .receiver import listen
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Load the configuration entry. No network resources are opened yet."""
+    """Start the shared IPv4 receiver for this entry."""
+    port = entry.data[CONF_PORT]
+    try:
+        transport, receiver = await listen("0.0.0.0", port)
+    except OSError as err:
+        raise ConfigEntryNotReady(f"Cannot bind UDP port {port}: {err}") from err
+    entry.runtime_data = receiver
+    entry.async_on_unload(transport.close)
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload the configuration entry."""
+    """Let Home Assistant run the registered transport cleanup."""
     return True
