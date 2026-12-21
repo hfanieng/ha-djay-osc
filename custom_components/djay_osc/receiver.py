@@ -112,7 +112,7 @@ class Receiver(asyncio.DatagramProtocol):
         self.decks: dict[int, Deck] = {}
         self.accepted = 0
         self.invalid = 0
-        self._timeout: asyncio.TimerHandle | None = None
+        self._timeouts: dict[int, asyncio.TimerHandle] = {}
 
     def datagram_received(self, data, addr):
         updates = {}
@@ -126,13 +126,16 @@ class Receiver(asyncio.DatagramProtocol):
         self.accepted += 1
         for number, fields in updates.items():
             self.decks[number] = self.decks.get(number, Deck()).updated(fields)
-        if self._timeout:
-            self._timeout.cancel()
-        self._timeout = asyncio.get_running_loop().call_later(1.5, self.decks.clear)
+            if number in self._timeouts:
+                self._timeouts[number].cancel()
+            self._timeouts[number] = asyncio.get_running_loop().call_later(
+                1.5, self.decks.pop, number, None
+            )
 
     def connection_lost(self, exc):
-        if self._timeout:
-            self._timeout.cancel()
+        for timer in self._timeouts.values():
+            timer.cancel()
+        self._timeouts.clear()
         self.decks.clear()
 
 

@@ -1,20 +1,20 @@
 # djay Pro OSC for Home Assistant
 
 Follow an Automix set in [djay Pro](https://www.algoriddim.com/djay) from
-Home Assistant. The first version will show Deck 1 and Deck 2 side by side
+Home Assistant. The integration exposes Deck 1 and Deck 2
 as two read-only media players, so you can follow both tracks during a crossfade.
 
-> **Early development.** The OSC receiver is available for testing. Media player
-> entities and a HACS release are still pending.
+> **Early development.** The two players are available for local testing.
+> There is no HACS release yet.
 
-## Planned dashboard
+## Media players
 
 | Deck information | Home Assistant display |
 | --- | --- |
 | Track title and artist | Now playing |
 | Playing or paused | Media player state |
 | Position and duration | Track progress |
-| Live BPM | Deck attribute |
+| Live BPM and remaining time | `bpm` and `remaining_seconds` attributes |
 
 One receiver processes Open Sound Control (OSC) messages directly from
 djay Pro over the local network. It ignores Decks 3 and 4. No deck
@@ -33,9 +33,9 @@ will remain unknown. Playback controls are outside the scope of this project.
 The monitor binds only to loopback and exits after the requested interval.
 Restore your previous OSC destination after testing. When joining mid-track,
 some fields may remain unknown until djay sends a change. The receiver
-clears both snapshots after 1.5 seconds without relevant packets.
+clears each deck after 1.5 seconds without relevant packets for that deck.
 
-## Try the Home Assistant setup form
+## Test in Home Assistant
 
 Use an isolated Home Assistant development instance on a trusted network.
 The receiver listens on all IPv4 interfaces and accepts unauthenticated UDP
@@ -48,7 +48,15 @@ traffic. Keep the port local to your network and use a single djay sender.
    **djay Pro OSC**.
 4. Save the proposed UDP port (`10000`) or choose another port.
 
-The expected result is a single configuration entry with no entities.
+5. Point djay Pro at the Home Assistant host and the configured UDP port.
+6. Add the two players to a dashboard. Their default entity IDs are
+   `media_player.djay_pro_deck_1` and `media_player.djay_pro_deck_2`.
+
+Players update at most once per second. A silent deck becomes unavailable.
+When the playback flag is missing, the player estimates playback from
+successive positions. Seeking can briefly affect that estimate. Start the
+receiver before loading tracks to capture title and artist changes.
+
 Setup retries if the UDP port is busy. For a separate Home Assistant host,
 use its LAN address as the OSC destination instead of the Mac's loopback address.
 
@@ -64,8 +72,17 @@ python3 -m unittest discover -s tests -v
 
 These checks cover the repository layout, English strings, Python syntax,
 OSC decoding, deck updates and a temporary loopback UDP socket.
-They run without Home Assistant. See [Contributing](CONTRIBUTING.md) for
-testing and reporting guidelines.
+The integration test also runs when Home Assistant Core is installed.
+To reproduce the local test environment with uv, run
+
+```sh
+uv venv --python 3.14
+uv pip install homeassistant==2026.12.3
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+The test uses a temporary configuration and loopback UDP. See
+[Contributing](CONTRIBUTING.md) for reporting guidelines.
 
 ## References
 
