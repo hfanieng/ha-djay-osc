@@ -1,8 +1,8 @@
 # djay Pro OSC for Home Assistant
 
-Follow a DJ set from a Home Assistant dashboard. The goal is to show each
-[djay Pro](https://www.algoriddim.com/djay) deck as a read-only media player
-using Open Sound Control (OSC) over the local network.
+Follow an Automix set in [djay Pro](https://www.algoriddim.com/djay) from
+Home Assistant. The first version will show Deck 1 and Deck 2 side by side
+as two read-only media players, so you can follow both tracks during a crossfade.
 
 > **Early development.** The setup form saves a UDP port. The integration does
 > not yet listen for OSC messages or create media players. There is no release
@@ -17,8 +17,9 @@ using Open Sound Control (OSC) over the local network.
 | Position and duration | Track progress |
 | Live BPM | Deck attribute |
 
-The integration will receive messages directly from djay Pro for up to four
-decks. No MQTT broker or separate bridge is planned. Missing track details
+One receiver will process Open Sound Control (OSC) messages directly from
+djay Pro over the local network. It will ignore Decks 3 and 4. No deck
+selection, MQTT broker or separate bridge is needed. Missing track details
 will remain unknown. Playback controls are outside the scope of this project.
 
 ## Try the setup form

@@ -12,7 +12,7 @@ from .const import DEFAULT_PORT, DOMAIN
 
 
 class DjayOscConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Configure a single receiver for all decks."""
+    """Configure one receiver for Deck 1 and Deck 2."""
 
     VERSION = 1
 
