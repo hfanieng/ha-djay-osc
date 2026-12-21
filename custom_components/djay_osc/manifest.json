@@ -1,6 +1,7 @@
 {
   "domain": "djay_osc",
   "name": "djay Pro OSC",
+  "categories": ["media_entertainment"],
   "codeowners": ["@hfanieng"],
   "config_flow": true,
   "documentation": "https://github.com/hfanieng/ha-djay-osc#readme",
