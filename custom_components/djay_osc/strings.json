@@ -1,0 +1,16 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up djay Pro OSC",
+        "description": "Choose the UDP port for djay Pro. This development build saves the setting only. It does not receive messages yet.",
+        "data": {
+          "port": "UDP port"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Only one djay Pro OSC receiver can be configured."
+    }
+  }
+}
