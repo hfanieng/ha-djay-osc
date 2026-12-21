@@ -9,10 +9,12 @@ from homeassistant.components.media_player import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .const import DOMAIN
 from .receiver import Deck
 
 
@@ -22,7 +24,13 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Expose both decks through the existing receiver."""
-    async_add_entities(DjayDeck(entry, number) for number in (1, 2))
+    service = DeviceInfo(
+        identifiers={(DOMAIN, entry.entry_id)},
+        entry_type=DeviceEntryType.SERVICE,
+        name="djay Pro",
+        manufacturer="Algoriddim",
+    )
+    async_add_entities(DjayDeck(entry, number, service) for number in (1, 2))
 
 
 class DjayDeck(MediaPlayerEntity):
@@ -31,7 +39,8 @@ class DjayDeck(MediaPlayerEntity):
     _attr_should_poll = False
     _attr_media_content_type = MediaType.MUSIC
 
-    def __init__(self, entry: ConfigEntry, number: int) -> None:
+    def __init__(self, entry: ConfigEntry, number: int, service: DeviceInfo) -> None:
+        self._attr_device_info = service
         self._attr_unique_id = f"{entry.entry_id}_deck_{number}"
         self._attr_name = f"djay Pro Deck {number}"
         self._receiver = entry.runtime_data

@@ -9,6 +9,10 @@ as two read-only media players, so you can follow both tracks during a crossfade
 
 ## Media players
 
+Home Assistant groups both decks under one **djay Pro** service by
+Algoriddim. When upgrading, keep the existing configuration entry so
+both players retain their entity IDs and unique IDs.
+
 | Deck information | Home Assistant display |
 | --- | --- |
 | Track title and artist | Now playing |

@@ -41,6 +41,8 @@ class PlayerTests(unittest.TestCase):
                 await hass.async_stop(force=True)
 
     async def _exercise(self, hass, source):
+        from homeassistant.helpers import device_registry as dr, entity_registry as er
+
         from custom_components.djay_osc.receiver import listen
 
         async def loopback(host, port):
@@ -57,6 +59,15 @@ class PlayerTests(unittest.TestCase):
         entry = result["result"]
         ids = [f"media_player.djay_pro_deck_{n}" for n in (1, 2)]
         self.assertCountEqual(hass.states.async_entity_ids("media_player"), ids)
+        service, = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+        self.assertEqual(service.entry_type, dr.DeviceEntryType.SERVICE)
+        self.assertEqual(service.name, "djay Pro")
+        self.assertEqual(service.manufacturer, "Algoriddim")
+        registry = er.async_get(hass)
+        for number, entity_id in enumerate(ids, 1):
+            entity = registry.async_get(entity_id)
+            self.assertEqual(entity.unique_id, f"{entry.entry_id}_deck_{number}")
+            self.assertEqual(entity.device_id, service.id)
 
         def states():
             return [hass.states.get(key).state for key in ids]
