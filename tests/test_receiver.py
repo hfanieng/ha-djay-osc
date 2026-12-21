@@ -40,7 +40,6 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
         self.send(
             message(1, "song/title", "Écho", "s"),
             message(1, "song/artist", "Demo", "s"),
-            message(1, "song/album", "Test", "s"),
             message(1, "song/duration", 180),
             message(1, "song/bpm", 124),
             message(1, "playback/bpm", 125.5),
@@ -49,7 +48,7 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
         )
         self.send(message(1, "playback/time", 170.5))
         deck = self.receiver.decks[1]
-        self.assertEqual((deck.title, deck.artist, deck.album), ("Écho", "Demo", "Test"))
+        self.assertEqual((deck.title, deck.artist), ("Écho", "Demo"))
         self.assertEqual((deck.base_bpm, deck.bpm, deck.remaining), (124, 125.5, 9.5))
         self.assertTrue(deck.playing)
         self.assertEqual(self.receiver.decks[2], Deck(playing=True))
@@ -58,13 +57,15 @@ class ReceiverTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_track_change_and_unload(self):
         self.send(message(1, "song/loaded", 1), message(1, "song/title", "A", "s"),
-                  message(1, "song/album", "Old", "s"), message(1, "playback/time", 12))
+                  message(1, "song/artist", "Old", "s"), message(1, "playback/time", 12))
         self.send(message(1, "song/title", "B", "s"))
         self.assertEqual(self.receiver.decks[1], Deck(loaded=True, title="B"))
         self.send(message(1, "song/loaded", 0), message(1, "playback/time", 0))
         self.assertEqual(self.receiver.decks[1], Deck(loaded=False))
 
     async def test_ignored_messages(self):
+        self.send(message(1, "song/album", "Ignored", "s"))
+        self.assertEqual(self.receiver.accepted, 0)
         self.send(message(3, "playback/time", 1), message(4, "song/loaded", 1),
                   message(1, "playback/beat", 3), message(2, "song/title", 8))
         self.assertFalse(self.receiver.decks)

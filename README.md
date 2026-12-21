@@ -11,7 +11,7 @@ as two read-only media players, so you can follow both tracks during a crossfade
 
 | Deck information | Home Assistant display |
 | --- | --- |
-| Track title, artist and album | Now playing |
+| Track title and artist | Now playing |
 | Playing or paused | Media player state |
 | Position and duration | Track progress |
 | Live BPM | Deck attribute |
@@ -28,7 +28,7 @@ will remain unknown. Playback controls are outside the scope of this project.
 3. In djay Pro, open **Settings → Advanced** and send OSC to
    `127.0.0.1` on port `10000`. Load a track while the monitor is running.
 4. Check the packet count and deck positions. The monitor reports whether
-   title, artist and album are present without printing their contents.
+   title and artist are present without printing their contents.
 
 The monitor binds only to loopback and exits after the requested interval.
 Restore your previous OSC destination after testing. When joining mid-track,

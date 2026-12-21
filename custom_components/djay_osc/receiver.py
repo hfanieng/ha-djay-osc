@@ -11,7 +11,6 @@ _FIELDS = {
     "song/loaded": "loaded",
     "song/title": "title",
     "song/artist": "artist",
-    "song/album": "album",
     "song/duration": "duration",
     "song/bpm": "base_bpm",
     "playback/bpm": "bpm",
@@ -28,7 +27,6 @@ class Deck:
     playing: bool | None = None
     title: str | None = None
     artist: str | None = None
-    album: str | None = None
     position: float | None = None
     duration: float | None = None
     bpm: float | None = None
@@ -84,7 +82,7 @@ def _decode(packet: bytes, updates: dict, depth: int) -> None:
     if not match or not (key := _FIELDS.get(match[2])):
         return
     tag, offset = _string(packet, offset)
-    if key in {"title", "artist", "album"}:
+    if key in {"title", "artist"}:
         if tag != ",s":
             return
         text, offset = _string(packet, offset)

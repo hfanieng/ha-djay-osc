@@ -20,8 +20,7 @@ async def monitor(port: int, seconds: int) -> None:
                 print(
                     f"Deck {number} position={deck.position} playing={deck.playing} "
                     f"bpm={deck.bpm} duration={deck.duration} "
-                    f"title={bool(deck.title)} artist={bool(deck.artist)} "
-                    f"album={bool(deck.album)}",
+                    f"title={bool(deck.title)} artist={bool(deck.artist)}",
                     flush=True,
                 )
     finally:
